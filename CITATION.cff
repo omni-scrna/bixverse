@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this module in your publication, please cite as below."
+type: software
+title: "bixverse module"
+abstract: |
+  bixverse PCA, kNN and Leiden arms for the omni-scrna split-stages plan
+authors:
+  - family-names: "ben"
+    given-names: ""
+    email: "ben.uzh@proton.me"
+date-released: "2026-12-04"
+version: "0.1.0"
+license: MIT
+url: "https://github.com/omni-scrna/bixverse"
+repository-code: "https://github.com/omni-scrna/bixverse"
+keywords:
+  - bioinformatics
+  - computational-biology
+  - benchmark
+  - omnibenchmark
+  - module
+references:
+  - title: "bixverse: bioinformatics toolkit in R with a Rust backend"
+    authors:
+      - family-names: "Lueg"
+        given-names: "Gregor"
+    type: software
+    version: "0.10.0"
+    url: "https://github.com/GregorLueg/bixverse"
