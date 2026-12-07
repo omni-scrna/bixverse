@@ -67,8 +67,9 @@ stopifnot(identical(a, b), 1 < length(unique(clusters("c", 0.2))), length(unique
 # cluster-with-oracle: a count some resolution produces is hit exactly, from either side of 1
 for (r in c(0.2, 3)) {
   k <- length(unique(clusters("r", r)))
+  n_file <- file.path(out, "truth_num.txt"); writeLines(as.character(k), n_file)
   run("cluster_with_oracle.R", file.path(out, "o"), "--neighbors_h5", file.path(out, "t_neighbors.h5"),
-      "--n_clusters", k, "--random_seed", 42)
+      "--rawdata_clusters_truth_num", n_file, "--random_seed", 42)
   d <- fread(file.path(out, "o", "t_clusters.tsv"), sep = "\t")
   stopifnot(identical(d$cell_id, barcodes), length(unique(d$cluster)) == k)
 }

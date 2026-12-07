@@ -9,7 +9,7 @@ plan, api 0.8.
 | `pca` | PCA | `rs_random_svd()` | `n_components`, `random_seed`, `scale` (default true) |
 | `knn` | NNG | `generate_sc_knn()` + `rs_sc_knn_graph()` | `n_neighbors`, `random_seed` |
 | `cluster` | CLUST | `leiden_clustering()` | `resolution`, `random_seed` |
-| `cluster-with-oracle` | CLUST | `leiden_clustering()` at the resolution giving `n_clusters` (`src/resolution_search.R`) | `n_clusters`, `random_seed` |
+| `cluster-with-oracle` | CLUST_O | `leiden_clustering()` at the resolution giving the true number of clusters (`--rawdata_clusters_truth_num`; `src/resolution_search.R`) | `random_seed` |
 
 Everything not listed is left at the bixverse default.
 
