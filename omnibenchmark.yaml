@@ -4,6 +4,7 @@ entrypoints:
   pca: pca.R
   knn: knn.R
   cluster: cluster.R
+  cluster-with-oracle: cluster_with_oracle.R
 
 # common code (src/common/cli.R + schema/), as vendored by the boilerplate's pull.py
 templates:

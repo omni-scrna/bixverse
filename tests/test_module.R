@@ -64,5 +64,26 @@ clusters <- function(tag, res) {
 a <- clusters("a", 1.0); b <- clusters("b", 1.0)
 stopifnot(identical(a, b), 1 < length(unique(clusters("c", 0.2))), length(unique(clusters("c", 0.2))) < length(unique(a)))
 
+# cluster-with-oracle: a count some resolution produces is hit exactly, from either side of 1
+for (r in c(0.2, 3)) {
+  k <- length(unique(clusters("r", r)))
+  run("cluster_with_oracle.R", file.path(out, "o"), "--neighbors_h5", file.path(out, "t_neighbors.h5"),
+      "--n_clusters", k, "--random_seed", 42)
+  d <- fread(file.path(out, "o", "t_clusters.tsv"), sep = "\t")
+  stopifnot(identical(d$cell_id, barcodes), length(unique(d$cluster)) == k)
+}
+
+# the search itself: same probes and choice as resolution_search.py on the shared cases
+source("src/resolution_search.R")
+for (cs in jsonlite::fromJSON("tests/resolution_search_cases.json", simplifyVector = FALSE)) {
+  br <- do.call(rbind, lapply(cs$breaks, unlist))
+  rs <- numeric(0)
+  at <- function(r) { rs <<- c(rs, r); seq_len(br[max(which(br[, 1] <= r)), 2]) }
+  got <- search_resolution(at, cs$n, log = function(m) NULL)
+  e <- cs$expect
+  if (!identical(rs, unlist(e$probes)) || got$k != e$k || got$resolution != e$resolution)
+    stop("resolution_search case '", cs$name, "' differs from the Python twin")
+}
+
 unlink(out, recursive = TRUE)
 cat("OK\n")

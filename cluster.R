@@ -21,20 +21,8 @@ args <- parse_args_outputs(p)
 cat("Full command:", commandArgs(TRUE), "\n")
 dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
 
-h5 <- H5File$new(args$neighbors_h5, "r")
-cells <- h5[["cell_ids"]][]
-A <- read_csr_t(h5, "connectivities", length(cells))
-h5$close_all()
-
-# each undirected edge once (upper triangle), as leiden_clustering() wants.
-# Not graph_from_adjacency_matrix(A, mode = "upper"): on a 27k-cell SNN graph
-# (2.3M nnz) its NA check, upper.tri() on the dense n x n, peaks at ~11 GB and
-# 32 s; this edge list takes ~0.5 GB and 1 s. Fixed upstream in igraph/rigraph#2627
-# (main, not in 2.3.4): drop this workaround once the env has igraph >= 3.
-U <- Matrix::summary(Matrix::triu(A, 1))
-g <- igraph::make_graph(rbind(U$i, U$j), n = length(cells), directed = FALSE)
-igraph::E(g)$weight <- U$x
-labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed)
+G <- read_leiden_graph(args$neighbors_h5); cells <- G$cells
+labels <- leiden_clustering(G$g, resolution = args$resolution, seed = args$random_seed)
 stopifnot(length(labels) == length(cells), !anyNA(labels))
 cat(sprintf("  %d clusters\n", length(unique(labels))))
 

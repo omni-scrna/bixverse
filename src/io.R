@@ -46,3 +46,18 @@ write_tsv <- function(path, m, ids, id_name) {
   fwrite(dt, path, sep = "\t")
   cat(sprintf("  wrote: %s\n", path))
 }
+
+# neighbors_h5 -> list(cells, g): the weighted igraph of /connectivities, each
+# undirected edge once (upper triangle), as leiden_clustering() wants.
+# Not graph_from_adjacency_matrix(A, mode = "upper"): on a 27k-cell SNN graph
+# (2.3M nnz) its NA check, upper.tri() on the dense n x n, peaks at ~11 GB and
+# 32 s; this edge list takes ~0.5 GB and 1 s. Fixed upstream in igraph/rigraph#2627
+# (main, not in 2.3.4): drop this workaround once the env has igraph >= 3.
+read_leiden_graph <- function(path) {
+  h5 <- H5File$new(path, "r"); on.exit(h5$close_all())
+  cells <- h5[["cell_ids"]][]
+  U <- Matrix::summary(Matrix::triu(read_csr_t(h5, "connectivities", length(cells)), 1))
+  g <- igraph::make_graph(rbind(U$i, U$j), n = length(cells), directed = FALSE)
+  igraph::E(g)$weight <- U$x
+  list(cells = cells, g = g)
+}
