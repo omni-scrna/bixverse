@@ -44,5 +44,5 @@ write_ids <- function(h5, name, ids) {
 write_tsv <- function(path, m, ids, id_name) {
   dt <- data.table(ids, m); setnames(dt, c(id_name, colnames(m)))
   fwrite(dt, path, sep = "\t")
-  cat(sprintf("  wrote: %s\n", path))
+  print_message(sprintf("wrote: %s", path))
 }

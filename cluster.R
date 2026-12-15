@@ -38,8 +38,8 @@ g <- igraph::make_graph(rbind(U$i, U$j), n = length(cells), directed = FALSE)
 igraph::E(g)$weight <- U$x
 labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed)
 stopifnot(length(labels) == length(cells), !anyNA(labels))
-cat(sprintf("  %d clusters\n", length(unique(labels))))
+print_message(sprintf("%d clusters", length(unique(labels))))
 
 out <- args$outputs[["clusters_tsv"]]
 fwrite(data.table(cell_id = cells, cluster = labels), out, sep = "\t")
-cat(sprintf("  wrote: %s\n", out))
+print_message(sprintf("wrote: %s", out))

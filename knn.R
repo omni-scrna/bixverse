@@ -48,4 +48,4 @@ write_ids(h5, "cell_ids", cells)
 write_csr(h5, seq(0L, n * k, by = k), t(idx), t(dst))   # row-major flatten
 write_csr(h5$create_group("connectivities"), snn$indptr, snn$indices, snn$data)
 h5$close_all()
-cat(sprintf("  wrote: %s (%d kNN edges, %d SNN edges)\n", out, n * k, length(snn$data)))
+print_message(sprintf("wrote: %s (%d kNN edges, %d SNN edges)", out, n * k, length(snn$data)))
