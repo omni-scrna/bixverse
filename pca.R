@@ -29,8 +29,8 @@ print_cmdline()
 print_args(args)
 
 X <- read_tenx(args$normalized_selected_h5)
-cat(sprintf("  matrix (genes x cells): %d x %d, threads: %s\n",
-            nrow(X), ncol(X), Sys.getenv("RAYON_NUM_THREADS")))
+print_message(sprintf("matrix (genes x cells): %d x %d, threads: %s",
+                      nrow(X), ncol(X), Sys.getenv("RAYON_NUM_THREADS")))
 
 # ponytail: densifies cells x genes in float64 (n_cells * n_genes * 8 bytes,
 # 1.6 GB at 100k cells x 2k genes); bixverse's sparse solver only reads its own store.
