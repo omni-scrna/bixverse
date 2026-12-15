@@ -8,5 +8,4 @@ dependencies:
 - r-base 4.5.*
 - r-bixverse ==0.10.0
 - r-hdf5r *
-- r-argparser *
-- r-jsonlite *
+- r-obkit >=0.2.0,<0.3
