@@ -14,5 +14,4 @@ export-env = "pixi workspace export conda-environment --name bixverse envs/bixve
 r-base = "4.5.*"
 r-bixverse = "==0.10.0"   # almost-conductor; brings Matrix, igraph, data.table
 r-hdf5r = "*"             # neighbors_h5 has a custom layout; bixverse writes only h5ad/10x
-r-argparser = "*"         # vendored src/common/cli.R
-r-jsonlite = "*"
+r-obkit = ">=0.2.0,<0.3"
