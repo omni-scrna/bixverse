@@ -5,7 +5,7 @@ entrypoints:
   knn: knn.R
   cluster: cluster.R
 
-# common code (src/common/cli.R + schema/), as vendored by the boilerplate's pull.py
+# common code (src/common/schema/), as vendored by the boilerplate's pull.py
 templates:
   repo: https://github.com/omni-scrna/boilerplate
   ref: api-0.8.0       # --output id=PATH (api 0.8); back to main once merged

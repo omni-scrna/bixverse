@@ -6,8 +6,13 @@ H5 <- normalizePath("tests/data/datasets_normalized_selected.h5")
 K <- 10L; NN <- 15L
 out <- tempfile("bixverse"); dir.create(out)
 
+OUTS <- list("pca.R" = c(embedding_tsv = "t_embedding.tsv", loadings_tsv = "t_loadings.tsv"),
+             "knn.R" = c(neighbors_h5 = "t_neighbors.h5"),
+             "cluster.R" = c(clusters_tsv = "t_clusters.tsv"))
 run <- function(script, dir, ...) {
-  status <- system2("Rscript", c(script, "--output_dir", dir, "--name", "t", ...),
+  dir.create(dir, showWarnings = FALSE)
+  o <- OUTS[[script]]
+  status <- system2("Rscript", c(script, ..., rbind("--output", paste0(names(o), "=", file.path(dir, o)))),
                     stdout = FALSE)
   stopifnot(status == 0)
 }
@@ -21,15 +26,15 @@ X <- t(as.matrix(sparseMatrix(i = g[["indices"]][], p = g[["indptr"]][], x = as.
 barcodes <- g[["barcodes"]][]; genes <- g[["genes"]][]; h5$close_all()
 
 # PCA: scores and loadings match an exact standardised SVD on the leading PCs
-run("pca.R", out, "--normalized_selected_h5", H5, "--n_components", K, "--random_seed", 42)
+run("pca.R", out, "--normalized_selected_h5", H5, "--n_components", K, "--random_seed", 42, "--scale")
 E <- table_of(file.path(out, "t_embedding.tsv")); V <- table_of(file.path(out, "t_loadings.tsv"))
 stopifnot(identical(E$ids, barcodes), identical(V$ids, genes), dim(E$m) == c(nrow(X), K))
 ref <- prcomp(X, scale. = TRUE, rank. = K)
 stopifnot(agree(E$m, ref$x)[1:5] > 0.99, agree(V$m, ref$rotation)[1:5] > 0.99)
 
-# --scale false: centred only
+# --scale False: centred only
 run("pca.R", file.path(out, "c"), "--normalized_selected_h5", H5, "--n_components", K,
-    "--random_seed", 42, "--scale", "false")
+    "--random_seed", 42, "--scale", "False")
 Ec <- table_of(file.path(out, "c", "t_embedding.tsv"))$m
 stopifnot(agree(Ec, prcomp(X, rank. = K)$x)[1:5] > 0.99)
 

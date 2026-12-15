@@ -6,7 +6,7 @@ plan, api 0.8.
 
 | entrypoint | stage | upstream call | parameters |
 | --- | --- | --- | --- |
-| `pca` | PCA | `rs_random_svd()` | `n_components`, `random_seed`, `scale` (default true) |
+| `pca` | PCA | `rs_random_svd()` | `n_components`, `random_seed`, `scale` |
 | `knn` | NNG | `generate_sc_knn()` + `rs_sc_knn_graph()` | `n_neighbors`, `random_seed` |
 | `cluster` | CLUST | `leiden_clustering()` | `resolution`, `random_seed` |
 
@@ -19,8 +19,8 @@ in-memory functions those methods are built on, with the same defaults.
 
 What differs from the sibling arms:
 
-- **PCA is standardised by default** (`params_sc_pca(normalise_variance = TRUE)`);
-  `scale: "false"` only centres, as scanpy, scrapper and rapids do. It is a
+- **PCA standardises with `scale: true`** (bixverse's default, `params_sc_pca(normalise_variance = TRUE)`);
+  `scale: false` only centres, as scanpy, scrapper and rapids do. It is a
   randomised SVD (10 oversamples, 2 power iterations), on a **dense** copy of the
   matrix: n_cells × n_genes × 8 bytes.
 - **kNN is exact** (kmknn, the bixverse default). `n_neighbors` counts the cell
