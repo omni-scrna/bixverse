@@ -11,20 +11,22 @@
 # n_neighbors counts the cell itself (scanpy's convention); bixverse's k does
 # not, so k = n_neighbors - 1, the same row degree as nn_scanpy and nn_brisc.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "src/common/cli.R"))
-SCHEMA_DIR <- file.path(script_dir, SCHEMA_DIR)   # cli.R's default is relative to the cwd
-source(file.path(script_dir, "src/io.R"))
-suppressPackageStartupMessages(library(bixverse))
+suppressPackageStartupMessages({
+  library(bixverse)
+  library(obkit)
+})
+source("src/io.R")
 
-p <- arg_parser("NNG stage, bixverse kNN + SNN graph")
-p <- add_base_args(p)
-p <- add_stage_args(p, "NNG")
-p <- add_argument(p, "--n_neighbors", type = "integer", help = "neighbourhood size, the cell itself included")
-p <- add_argument(p, "--random_seed", type = "integer", help = "seed of the index build")
-args <- parse_args_outputs(p)
-cat("Full command:", commandArgs(TRUE), "\n")
-dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
+args <- cli_schema("src/common/schema/NNG.json") |>
+  cli_params(
+    n_neighbors = "integer",   # neighbourhood size, the cell itself included
+    random_seed = "integer"    # seed of the index build
+  ) |>
+  cli_outputs("neighbors_h5") |>
+  cli_parse()
+
+print_cmdline()
+print_args(args)
 
 df <- fread(args$embedding_tsv, sep = "\t")   # first column = cell ids
 embd <- as.matrix(df[, -1])
@@ -40,7 +42,7 @@ stopifnot(k == args$n_neighbors - 1L, nrow(idx) == n)
 
 snn <- rs_graph_to_csr(rs_sc_knn_graph(idx, NULL, nn_params, 0L))
 
-out <- output_path(args, "neighbors_h5", "_neighbors.h5")
+out <- args$outputs[["neighbors_h5"]]
 h5 <- H5File$new(out, "w")
 write_ids(h5, "cell_ids", cells)
 write_csr(h5, seq(0L, n * k, by = k), t(idx), t(dst))   # row-major flatten

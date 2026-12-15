@@ -6,20 +6,22 @@
 # It runs on /connectivities of neighbors_h5 (symmetric weights), whichever NNG
 # arm wrote it. Output clusters_tsv: cell_id<TAB>cluster (1 = largest).
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "src/common/cli.R"))
-SCHEMA_DIR <- file.path(script_dir, SCHEMA_DIR)   # cli.R's default is relative to the cwd
-source(file.path(script_dir, "src/io.R"))
-suppressPackageStartupMessages(library(bixverse))
+suppressPackageStartupMessages({
+  library(bixverse)
+  library(obkit)
+})
+source("src/io.R")
 
-p <- arg_parser("CLUST stage, bixverse Leiden")
-p <- add_base_args(p)
-p <- add_stage_args(p, "CLUST")
-p <- add_argument(p, "--resolution", type = "numeric", help = "modularity resolution")
-p <- add_argument(p, "--random_seed", type = "integer", help = "Leiden seed")
-args <- parse_args_outputs(p)
-cat("Full command:", commandArgs(TRUE), "\n")
-dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
+args <- cli_schema("src/common/schema/CLUST.json") |>
+  cli_params(
+    resolution  = "numeric",   # modularity resolution
+    random_seed = "integer"    # Leiden seed
+  ) |>
+  cli_outputs("clusters_tsv") |>
+  cli_parse()
+
+print_cmdline()
+print_args(args)
 
 h5 <- H5File$new(args$neighbors_h5, "r")
 cells <- h5[["cell_ids"]][]
@@ -38,6 +40,6 @@ labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_
 stopifnot(length(labels) == length(cells), !anyNA(labels))
 cat(sprintf("  %d clusters\n", length(unique(labels))))
 
-out <- output_path(args, "clusters_tsv", "_clusters.tsv")
+out <- args$outputs[["clusters_tsv"]]
 fwrite(data.table(cell_id = cells, cluster = labels), out, sep = "\t")
 cat(sprintf("  wrote: %s\n", out))
