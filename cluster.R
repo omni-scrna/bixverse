@@ -22,11 +22,12 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
 
 print_cmdline()
 print_args(args)
+logger_init(dir = dirname(args$outputs[["clusters_tsv"]]))   # obkit-events.jsonl next to the outputs
 
-h5 <- H5File$new(args$neighbors_h5, "r")
-cells <- h5[["cell_ids"]][]
-A <- read_csr_t(h5, "connectivities", length(cells))
-h5$close_all()
+with_logger_phase("load", graph <- read_graph(args$neighbors_h5))
+cells <- graph$cells
+A <- sparseMatrix(i = graph$snn$indices, p = graph$snn$indptr, x = graph$snn$data,
+                  dims = c(length(cells), length(cells)), index1 = FALSE)   # symmetric, so CSR = CSC
 
 # each undirected edge once (upper triangle), as leiden_clustering() wants.
 # Not graph_from_adjacency_matrix(A, mode = "upper"): on a 27k-cell SNN graph
@@ -36,10 +37,10 @@ h5$close_all()
 U <- Matrix::summary(Matrix::triu(A, 1))
 g <- igraph::make_graph(rbind(U$i, U$j), n = length(cells), directed = FALSE)
 igraph::E(g)$weight <- U$x
-labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed)
+with_logger_phase("cluster", labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed),
+                  attrs = list(resolution = args$resolution, n_clusters = length(unique(labels))))
 stopifnot(length(labels) == length(cells), !anyNA(labels))
 print_message(sprintf("%d clusters", length(unique(labels))))
 
-out <- args$outputs[["clusters_tsv"]]
-fwrite(data.table(cell_id = cells, cluster = labels), out, sep = "\t")
-print_message(sprintf("wrote: %s", out))
+with_logger_phase("write",
+  write_labels(data.table(cell_id = cells, cluster = labels), args$outputs[["clusters_tsv"]]))

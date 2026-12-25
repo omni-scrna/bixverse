@@ -27,25 +27,20 @@ args <- cli_schema("src/common/schema/NNG.json") |>
 
 print_cmdline()
 print_args(args)
+logger_init(dir = dirname(args$outputs[["neighbors_h5"]]))   # obkit-events.jsonl next to the outputs
 
-df <- fread(args$embedding_tsv, sep = "\t")   # first column = cell ids
-embd <- as.matrix(df[, -1])
-rownames(embd) <- cells <- as.character(df[[1]])
+with_logger_phase("load", embd <- read_embeddings(args$embedding_tsv))
 n <- nrow(embd)
 
 nn_params <- params_sc_neighbours(knn = list(k = args$n_neighbors - 1L))
-knn <- generate_sc_knn(embd, nn_params, seed = args$random_seed, .verbose = FALSE)
+with_logger_phase("knn", knn <- generate_sc_knn(embd, nn_params, seed = args$random_seed, .verbose = FALSE),
+                  attrs = list(n_neighbors = args$n_neighbors))
 idx <- get_knn_mat(knn)    # 0-based, nearest first, self excluded
 dst <- get_knn_dist(knn)   # Euclidean, not squared
 k <- ncol(idx)
 stopifnot(k == args$n_neighbors - 1L, nrow(idx) == n)
 
-snn <- rs_graph_to_csr(rs_sc_knn_graph(idx, NULL, nn_params, 0L))
+with_logger_phase("snn", snn <- rs_graph_to_csr(rs_sc_knn_graph(idx, NULL, nn_params, 0L)))
 
-out <- args$outputs[["neighbors_h5"]]
-h5 <- H5File$new(out, "w")
-write_ids(h5, "cell_ids", cells)
-write_csr(h5, seq(0L, n * k, by = k), t(idx), t(dst))   # row-major flatten
-write_csr(h5$create_group("connectivities"), snn$indptr, snn$indices, snn$data)
-h5$close_all()
-print_message(sprintf("wrote: %s (%d kNN edges, %d SNN edges)", out, n * k, length(snn$data)))
+with_logger_phase("write",
+  write_graph(list(cells = rownames(embd), idx = idx, dst = dst, snn = snn), args$outputs[["neighbors_h5"]]))
