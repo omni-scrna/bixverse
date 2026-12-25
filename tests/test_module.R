@@ -69,5 +69,11 @@ clusters <- function(tag, res) {
 a <- clusters("a", 1.0); b <- clusters("b", 1.0)
 stopifnot(identical(a, b), 1 < length(unique(clusters("c", 0.2))), length(unique(clusters("c", 0.2))) < length(unique(a)))
 
+# phases logged: a start and an end per step, none failed (pca.R ran once in `out`, then knn.R)
+ev <- lapply(readLines(file.path(out, "obkit-events.jsonl")), jsonlite::fromJSON)
+stopifnot(identical(vapply(ev, function(e) e$event, ""),
+                    rep(c("load", "pca", "write", "load", "knn", "snn", "write"), each = 2)),
+          !any(vapply(ev, function(e) isTRUE(e$attrs$error), NA)))
+
 unlink(out, recursive = TRUE)
 cat("OK\n")

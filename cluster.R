@@ -22,8 +22,9 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
 
 print_cmdline()
 print_args(args)
+logger_init(dir = dirname(args$outputs[["clusters_tsv"]]))   # obkit-events.jsonl next to the outputs
 
-graph <- read_graph(args$neighbors_h5)
+with_logger_phase("load", graph <- read_graph(args$neighbors_h5))
 cells <- graph$cells
 A <- sparseMatrix(i = graph$snn$indices, p = graph$snn$indptr, x = graph$snn$data,
                   dims = c(length(cells), length(cells)), index1 = FALSE)   # symmetric, so CSR = CSC
@@ -36,8 +37,10 @@ A <- sparseMatrix(i = graph$snn$indices, p = graph$snn$indptr, x = graph$snn$dat
 U <- Matrix::summary(Matrix::triu(A, 1))
 g <- igraph::make_graph(rbind(U$i, U$j), n = length(cells), directed = FALSE)
 igraph::E(g)$weight <- U$x
-labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed)
+with_logger_phase("cluster", labels <- leiden_clustering(g, resolution = args$resolution, seed = args$random_seed),
+                  attrs = list(resolution = args$resolution, n_clusters = length(unique(labels))))
 stopifnot(length(labels) == length(cells), !anyNA(labels))
 print_message(sprintf("%d clusters", length(unique(labels))))
 
-write_labels(data.table(cell_id = cells, cluster = labels), args$outputs[["clusters_tsv"]])
+with_logger_phase("write",
+  write_labels(data.table(cell_id = cells, cluster = labels), args$outputs[["clusters_tsv"]]))

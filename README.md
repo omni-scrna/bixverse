@@ -29,6 +29,8 @@ What differs from the sibling arms:
   UMAP weights.
 - **Leiden optimises modularity** and depends on the seed only, not on threads.
   Cluster 1 is the largest.
+- Each script logs its phases with obkit (`load`, `pca` / `knn`, `snn` / `cluster`, `write`) to
+  `obkit-events.jsonl` next to its outputs.
 - Threads come from `OMP_NUM_THREADS` (default 1), passed on as `RAYON_NUM_THREADS`.
 
 ```
