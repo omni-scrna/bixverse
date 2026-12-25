@@ -40,6 +40,8 @@ E <- svd$scores[, 1:k, drop = FALSE]
 V <- svd$v[, 1:k, drop = FALSE]
 stopifnot(dim(E) == c(ncol(X), k), all(is.finite(E)), dim(V) == c(nrow(X), k))
 colnames(E) <- colnames(V) <- paste0("PC", 1:k)
+rownames(E) <- colnames(X)
+rownames(V) <- rownames(X)
 
-write_tsv(args$outputs[["embedding_tsv"]], E, colnames(X), "cell_id")
-write_tsv(args$outputs[["loadings_tsv"]], V, rownames(X), "gene_id")
+write_embeddings(E, args$outputs[["embedding_tsv"]])
+write_loadings(V, args$outputs[["loadings_tsv"]])
